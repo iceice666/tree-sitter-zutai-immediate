@@ -11,6 +11,7 @@ module.exports = grammar({
   name: 'zutai_immediate',
 
   extras: $ => [/\s+/],
+  // .zti canonical v0 has no comments, but we accept them for tooling convenience.
 
   rules: {
     document: $ => $.block,
@@ -36,11 +37,13 @@ module.exports = grammar({
     bool: $ => choice('true', 'false'),
 
     // Float must appear before integer so "1.5" matches float, not integer + junk.
+    // Handles both decimal (`1.5e9`) and exponent-only (`1e9`) forms.
     float: $ => token(seq(
       /[0-9]+/,
-      '.',
-      /[0-9]+/,
-      optional(seq(/[eE]/, optional(/[+-]/), /[0-9]+/)),
+      choice(
+        seq('.', /[0-9]+/, optional(seq(/[eE]/, optional(/[+-]/), /[0-9]+/))),
+        seq(/[eE]/, optional(/[+-]/), /[0-9]+/),
+      ),
     )),
 
     integer: $ => /[0-9]+/,
